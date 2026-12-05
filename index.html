@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheel of the Dwads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one engraved plate. The wheel is the page; a three-part reading sits beneath it. Single night-and-gold theme by choice. */
+:root{
+  color-scheme:dark;
+  --night:#0a0c18; --plate:#10132a; --gold:#c9a961; --gold-dim:#7d6a3e; --ink:#ece2c8; --muted:#a39a82;
+  --fire:#dd6b4b; --earth:#8fb06c; --air:#e6ca6c; --water:#6aa6cf;
+  --display:"Cinzel","Trajan Pro",Georgia,serif;
+  --body:"Cormorant Garamond","EB Garamond",Georgia,serif;
+  --glyph:"Noto Sans Symbols 2","Noto Sans Symbols","Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.5}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.plate{max-width:860px;margin:0 auto;padding:28px 16px 48px}
+header{text-align:center;border-top:1px solid var(--gold-dim);border-bottom:1px solid var(--gold-dim);padding:18px 0 14px;position:relative}
+header::before,header::after{content:"";position:absolute;left:0;right:0;height:1px;background:var(--gold-dim)}
+header::before{top:4px} header::after{bottom:4px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(24px,5vw,40px);letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--gold);text-wrap:balance}
+.sub{font-style:italic;color:var(--muted);margin:4px 0 0;font-size:18px}
+</style>
+<div class="plate">
+<header>
+  <h1>Wheel of the Dwads</h1>
+  <p class="sub">The zodiac within each sign: 144 twelfth-parts of 2&deg;30&prime;, set over the twelve signs and their triplicity decans</p>
+</header>
+
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center;margin:20px 0 6px}
+.el{background:none;border:1px solid var(--gold-dim);border-radius:2px;padding:5px 12px 5px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.el svg{width:18px;height:18px}
+.el:hover{border-color:var(--gold)}
+.el[aria-pressed="true"]{background:var(--plate);border-color:var(--gold);color:var(--gold)}
+.controls label{font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+select,input[type=number]{background:var(--plate);border:1px solid var(--gold-dim);border-radius:2px;padding:5px 8px;font-size:17px}
+input[type=number]{width:84px}
+.err{min-height:22px;text-align:center;color:var(--fire);font-size:16px;margin:0}
+</style>
+<div class="controls" role="group" aria-label="Highlight an element">
+  <button class="el" data-el="all" aria-pressed="true">All</button>
+  <button class="el" data-el="fire" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 18 17H2Z" fill="none" stroke="var(--fire)" stroke-width="1.5"/></svg>Fire</button>
+  <button class="el" data-el="earth" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 2 3H18ZM5 11H15" fill="none" stroke="var(--earth)" stroke-width="1.5"/></svg>Earth</button>
+  <button class="el" data-el="air" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 18 17H2ZM5 9H15" fill="none" stroke="var(--air)" stroke-width="1.5"/></svg>Air</button>
+  <button class="el" data-el="water" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 2 3H18Z" fill="none" stroke="var(--water)" stroke-width="1.5"/></svg>Water</button>
+</div>
+<div class="controls">
+  <label for="trace">Trace a dwad sign</label>
+  <select id="trace"><option value="">None</option></select>
+  <label for="locSign">Find a degree</label>
+  <select id="locSign" aria-label="Sign"></select>
+  <input id="locDeg" type="number" min="0" max="29.99" step="0.01" value="10" aria-label="Degree within the sign">
+</div>
+<p class="err" id="err" role="status"></p>
+
+<style>
+.wheelwrap{max-width:780px;margin:0 auto}
+#wheel{width:100%;height:auto;display:block}
+#wheel text{font-family:var(--glyph);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#wheel .nm{font-family:var(--display);letter-spacing:.2em;fill:var(--muted)}
+#wheel .ln{stroke:var(--gold-dim);fill:none}
+#wheel .gl{stroke:var(--gold);fill:none}
+.cell{stroke:var(--gold-dim);stroke-width:.5;fill-opacity:.1;transition:fill-opacity .15s}
+.dw{cursor:pointer}
+.dw:hover{fill-opacity:.4}
+.dw.on{fill-opacity:.7;stroke:var(--ink);stroke-width:1.4}
+.dim{opacity:.16}
+.fire{fill:var(--fire)} .earth{fill:var(--earth)} .air{fill:var(--air)} .water{fill:var(--water)}
+#wheel .c1{font-family:var(--display);font-size:12px;letter-spacing:.28em;fill:var(--muted)}
+#wheel .c2{font-size:74px}
+#wheel .c3{font-family:var(--display);font-size:25px;letter-spacing:.1em;fill:var(--gold)}
+#wheel .c4{font-family:var(--body);font-size:21px;fill:var(--ink)}
+#wheel .c5{font-family:var(--body);font-style:italic;font-size:18px;fill:var(--muted)}
+.hint{text-align:center;color:var(--muted);font-style:italic;font-size:16px;margin:6px 0 0}
+</style>
+<div class="wheelwrap">
+  <svg id="wheel" viewBox="-500 -500 1000 1000" tabindex="0" role="application" aria-label="Zodiac wheel with decans and dwads. Use the left and right arrow keys to move through the dwads.">
+    <g id="rings"></g>
+    <g id="centre">
+      <circle r="254" fill="var(--plate)" class="gl" stroke-width="1.2"/>
+      <circle r="246" class="ln" stroke-width=".6"/>
+      <path class="ln" stroke-width=".6" d="M0 -246 213 123H-213ZM0 246 213 -123H-213Z"/>
+      <circle r="150" fill="var(--plate)" class="ln" stroke-width=".6"/>
+      <text class="c1" y="-112" id="c1">THE DWAD OF</text>
+      <text class="c2" y="-52" id="c2"></text>
+      <text class="c3" y="18" id="c3"></text>
+      <text class="c4" y="54" id="c4"></text>
+      <text class="c5" y="86" id="c5"></text>
+    </g>
+  </svg>
+  <p class="hint">Select any cell of the inner ring, or use the arrow keys. Aries begins at the left and the signs run counterclockwise.</p>
+</div>
+
+<style>
+.reading{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin-top:26px;border-top:1px solid var(--gold-dim);border-bottom:1px solid var(--gold-dim)}
+.reading>div{padding:16px 18px;border-left:1px solid var(--gold-dim)}
+.reading>div:first-child{border-left:0}
+.reading h2{font-family:var(--display);font-weight:400;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.reading .big{font-family:var(--display);font-size:22px;color:var(--gold);letter-spacing:.06em}
+.reading .big span{font-family:var(--glyph);margin-right:8px}
+.reading p{margin:4px 0 0;font-size:18px}
+.blend{margin:20px auto 0;max-width:62ch;text-align:center;font-size:21px;text-wrap:balance}
+.blend em{color:var(--muted);display:block;font-size:18px;margin-top:6px}
+@media (max-width:660px){.reading>div{border-left:0;border-top:1px solid var(--gold-dim)}.reading>div:first-child{border-top:0}}
+</style>
+<section class="reading" aria-live="polite">
+  <div><h2>Sign &middot; the instrument</h2><div class="big" id="rS"></div><p id="rSd"></p></div>
+  <div><h2>Decan &middot; the element-mate</h2><div class="big" id="rD"></div><p id="rDd"></p></div>
+  <div><h2>Dwad &middot; the key it is played in</h2><div class="big" id="rW"></div><p id="rWd"></p></div>
+</section>
+<p class="blend" id="blend"></p>
+
+<style>
+.notes{margin:34px auto 0;max-width:66ch;color:var(--muted);font-size:17.5px}
+.notes h2{font-family:var(--display);font-weight:400;font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);text-align:center;margin:0 0 10px}
+.notes p{margin:0 0 10px}
+.skt{color:var(--ink);font-style:italic}
+.say{background:none;border:1px solid var(--gold-dim);border-radius:2px;padding:1px 9px;margin:0 4px;cursor:pointer;font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);vertical-align:1px}
+.say:hover{border-color:var(--gold)}
+.motto{text-align:center;font-family:var(--display);letter-spacing:.3em;font-size:13px;color:var(--gold-dim);margin-top:26px;text-transform:uppercase}
+</style>
+<section class="notes">
+  <h2>How to read the plate</h2>
+  <p>Outer ring: the twelve signs, each with its classical ruler. Middle ring: the three decans of each sign in the triplicity scheme, where the second and third decans go to the other two signs of the same element. Inner ring: the dwads. Each sign holds a whole zodiac in miniature, starting from itself and running forward one sign every 2&deg;30&prime;.</p>
+  <p>Four dwads sit under every decan, and the first of the four is always the decan&rsquo;s own sign. Trace a single dwad sign around the wheel and it steps back one place in each successive sign, drawing a spiral through the whole zodiac.</p>
+  <p>The Greek astrologers called these twelfth-parts <i>dodecatemoria</i>. The word &ldquo;dwad&rdquo; (also &ldquo;duad&rdquo;) shortens the Sanskrit <span class="skt">dv&#257;da&#347;&#257;&#7745;&#347;a</span><button class="say" id="say" type="button" aria-label="Play pronunciation of dvadashamsha">&#9658; Hear it</button>&ldquo;twelfth division.&rdquo; This plate uses the tropical zodiac and the seven classical rulers.</p>
+  <p class="motto">As above &middot; so below</p>
+</section>
+</div>
+
+<script>
+(function(){
+var V="︎";
+var P={Sun:"☉",Moon:"☽",Mercury:"☿",Venus:"♀",Mars:"♂",Jupiter:"♃",Saturn:"♄"};
+var S=[
+["Aries","♈","fire","cardinal","Mars","bold initiative","Begins things. Acts first and learns by doing."],
+["Taurus","♉","earth","fixed","Venus","steady embodiment","Holds and builds. Values what can be touched and kept."],
+["Gemini","♊","air","mutable","Mercury","quick curiosity","Connects and names. Learns by asking and trading ideas."],
+["Cancer","♋","water","cardinal","Moon","protective feeling","Shelters and remembers. Leads through care."],
+["Leo","♌","fire","fixed","Sun","radiant self-expression","Shines from the centre. Creates and gives warmth."],
+["Virgo","♍","earth","mutable","Mercury","discerning craft","Refines and serves. Makes things work well."],
+["Libra","♎","air","cardinal","Venus","relational balance","Weighs and harmonises. Meets the self through the other."],
+["Scorpio","♏","water","fixed","Mars","penetrating intensity","Goes beneath the surface. Transforms through depth."],
+["Sagittarius","♐","fire","mutable","Jupiter","far-seeking vision","Aims at meaning. Explores and teaches."],
+["Capricorn","♑","earth","cardinal","Saturn","disciplined structure","Climbs and governs. Gives form lasting shape."],
+["Aquarius","♒","air","fixed","Saturn","detached originality","Sees the pattern. Holds an ideal for the whole."],
+["Pisces","♓","water","mutable","Jupiter","dissolving compassion","Merges and releases. Feels the unity behind forms."]
+];
+var MIX={
+"fire-fire":"Fire on fire: the dwad feeds the sign and the flame burns cleaner.",
+"earth-earth":"Earth on earth: the dwad grounds the sign further and adds weight.",
+"air-air":"Air on air: the dwad lightens the sign and quickens the mind.",
+"water-water":"Water on water: the dwad deepens the sign and the feeling runs stronger.",
+"earth-fire":"Fire meeting earth: impulse is pressed into practical form.",
+"air-fire":"Fire meeting air: ideas fan the flame, quick and expressive.",
+"fire-water":"Fire meeting water: action is steeped in feeling, and steam rises.",
+"air-earth":"Earth meeting air: the practical gains perspective.",
+"earth-water":"Earth meeting water: feeling finds a vessel, fertile and receptive.",
+"air-water":"Air meeting water: thought is moved by mood and intuition."
+};
+function rad(l){return Math.PI+l*Math.PI/180}
+function pt(r,l){var a=rad(l);return [(r*Math.cos(a)).toFixed(2),(-r*Math.sin(a)).toFixed(2)]}
+function sector(r1,r2,a,b){var A=pt(r2,a),B=pt(r2,b),C=pt(r1,b),D=pt(r1,a);
+ return "M"+A+"A"+r2+" "+r2+" 0 0 0 "+B+"L"+C+"A"+r1+" "+r1+" 0 0 1 "+D+"Z"}
+function txt(r,l,s,size,fill,cls){var p=pt(r,l);return '<text x="'+p[0]+'" y="'+p[1]+'" font-size="'+size+'" fill="'+fill+'"'+(cls?' class="'+cls+'"':'')+'>'+s+'</text>'}
+function fmt(d){var w=Math.floor(d),m=Math.round((d-w)*60);return w+"°"+(m<10?"0":"")+m+"′"}
+var h="",i,s,n;
+h+='<circle r="492" class="gl" stroke-width="1.4"/><circle r="486" class="ln" stroke-width=".6"/><circle r="468" class="ln" stroke-width=".6"/>';
+for(i=0;i<360;i++){var r0=i%10===0?468:(i%5===0?474:479),a=pt(r0,i),b=pt(486,i);h+='<line class="ln" stroke-width="'+(i%30===0?1.2:.5)+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>'}
+for(s=0;s<12;s++){
+ var L=s*30,el=S[s][2];
+ h+='<path class="cell '+el+'" data-ring="sign" data-el="'+el+'" data-sign="'+s+'" d="'+sector(404,466,L,L+30)+'"/>';
+ h+=txt(440,L+11,S[s][1]+V,30,"var(--"+el+")");
+ h+=txt(440,L+21,P[S[s][4]]+V,17,"var(--muted)");
+ var p=pt(416,L+15),phi=Math.atan2(+p[1],+p[0])*180/Math.PI,rot=(+p[1]>0)?phi-90:phi+90;
+ h+='<text class="nm" font-size="10.5" transform="translate('+p[0]+' '+p[1]+') rotate('+rot.toFixed(2)+')">'+S[s][0].toUpperCase()+'</text>';
+ for(n=0;n<3;n++){var d=(s+4*n)%12,de=S[d][2];
+  h+='<path class="cell '+de+'" data-ring="decan" data-el="'+de+'" data-sign="'+d+'" d="'+sector(352,402,L+n*10,L+n*10+10)+'"/>';
+  h+=txt(377,L+n*10+5,S[d][1]+V,19,"var(--"+de+")");}
+ for(n=0;n<12;n++){var w=(s+n)%12,we=S[w][2],a0=L+n*2.5;
+  h+='<path class="cell dw '+we+'" data-i="'+(s*12+n)+'" data-el="'+we+'" data-sign="'+w+'" d="'+sector(262,350,a0,a0+2.5)+'"><title>'+S[w][0]+' dwad of '+S[s][0]+', '+fmt(n*2.5)+' to '+fmt(n*2.5+2.5)+'</title></path>';
+  h+=txt(326,a0+1.25,S[w][1]+V,11.5,"var(--"+we+")");
+  h+=txt(286,a0+1.25,P[S[w][4]]+V,9.5,"var(--muted)");}
+}
+for(s=0;s<12;s++){var q=pt(262,s*30),q2=pt(468,s*30);h+='<line class="gl" stroke-width="1.1" x1="'+q[0]+'" y1="'+q[1]+'" x2="'+q2[0]+'" y2="'+q2[1]+'"/>'}
+h+='<circle r="404" class="gl" stroke-width=".9"/><circle r="351" class="gl" stroke-width=".9"/>';
+document.getElementById("rings").innerHTML=h;
+
+var $=function(id){return document.getElementById(id)};
+var cells=[].slice.call(document.querySelectorAll("#rings .cell"));
+var dw=[].slice.call(document.querySelectorAll("#rings .dw"));
+var cur=-1,trace=$("trace"),locSign=$("locSign"),locDeg=$("locDeg"),err=$("err");
+S.forEach(function(x,k){[trace,locSign].forEach(function(sel){var o=document.createElement("option");o.value=k;o.textContent=x[0];sel.appendChild(o)})});
+
+function select(i,fromLoc){
+ if(cur>=0)dw[cur].classList.remove("on");
+ cur=i;dw[i].classList.add("on");
+ var sg=Math.floor(i/12),n=i%12,w=(sg+n)%12,dc=(sg+4*Math.floor(n/4))%12,A=S[sg],W=S[w],D=S[dc];
+ $("c2").textContent=W[1]+V;$("c2").setAttribute("fill","var(--"+W[2]+")");
+ $("c3").textContent=W[0].toUpperCase()+" IN "+A[0].toUpperCase();
+ $("c4").textContent=fmt(n*2.5)+" – "+fmt(n*2.5+2.5)+" "+A[0];
+ $("c5").textContent="No. "+(n+1)+" of 12 · ruled by "+W[4];
+ $("rS").innerHTML='<span style="color:var(--'+A[2]+')">'+A[1]+V+'</span>'+A[0];
+ $("rSd").textContent=A[3][0].toUpperCase()+A[3].slice(1)+" "+A[2]+", ruled by "+A[4]+". "+A[6];
+ $("rD").innerHTML='<span style="color:var(--'+D[2]+')">'+D[1]+V+'</span>'+D[0];
+ $("rDd").textContent=["First","Second","Third"][Math.floor(n/4)]+" decan, "+(Math.floor(n/4)*10)+"° to "+(Math.floor(n/4)*10+10)+"°. "+(dc===sg?"The sign in its own undiluted element.":"Shades the sign with "+D[5]+".");
+ $("rW").innerHTML='<span style="color:var(--'+W[2]+')">'+W[1]+V+'</span>'+W[0];
+ $("rWd").textContent=W[3][0].toUpperCase()+W[3].slice(1)+" "+W[2]+", ruled by "+W[4]+". "+W[6];
+ var key=[A[2],W[2]].sort().join("-");
+ $("blend").innerHTML=(w===sg?"The "+A[5]+" of "+A[0]+", doubled. The first dwad is the sign at its purest.":"The "+A[5]+" of "+A[0]+", voiced through the "+W[5]+" of "+W[0]+".")+"<em>"+MIX[key]+"</em>";
+ if(!fromLoc){locSign.value=sg;locDeg.value=(n*2.5).toFixed(2).replace(/\.?0+$/,"");err.textContent=""}
+}
+function filter(fn){cells.forEach(function(c){c.classList.toggle("dim",!fn(c))})}
+[].forEach.call(document.querySelectorAll(".el"),function(b){b.addEventListener("click",function(){
+ [].forEach.call(document.querySelectorAll(".el"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+ trace.value="";var e=b.dataset.el;filter(function(c){return e==="all"||c.dataset.el===e});
+})});
+trace.addEventListener("change",function(){
+ [].forEach.call(document.querySelectorAll(".el"),function(x){x.setAttribute("aria-pressed",(x.dataset.el==="all"&&trace.value==="")?"true":"false")});
+ var v=trace.value;filter(function(c){return v===""||(c.dataset.ring!=="sign"&&c.dataset.sign===v)||c.dataset.ring==="sign"});
+});
+function locate(){var d=parseFloat(locDeg.value);
+ if(isNaN(d)||d<0||d>=30){err.textContent="Enter a degree from 0 to 29.99.";return}
+ err.textContent="";select(parseInt(locSign.value,10)*12+Math.floor(d/2.5),true)}
+locSign.addEventListener("change",locate);locDeg.addEventListener("input",locate);
+$("rings").addEventListener("click",function(e){var t=e.target.closest(".dw");if(t)select(+t.dataset.i)});
+$("wheel").addEventListener("keydown",function(e){
+ if(e.key==="ArrowRight"||e.key==="ArrowDown"){select((cur+1)%144);e.preventDefault()}
+ else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){select((cur+143)%144);e.preventDefault()}
+});
+$("say").addEventListener("click",function(){
+ try{
+  if(!("speechSynthesis" in window)){err.textContent="This device has no speech voice. Say it: dwah-duh-SHAHM-shuh.";return}
+  var v=speechSynthesis.getVoices().filter(function(x){return /^(hi|sa)/i.test(x.lang)})[0];
+  var u=new SpeechSynthesisUtterance(v?"द्वादशांश":"dwah duh shahm shuh");
+  if(v){u.voice=v;u.lang=v.lang}u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);
+ }catch(x){err.textContent="Speech isn't available here. Say it: dwah-duh-SHAHM-shuh."}
+});
+if("speechSynthesis" in window){try{speechSynthesis.getVoices()}catch(x){}}
+select(4);
+})();
+</script>
+</body>
+</html>
